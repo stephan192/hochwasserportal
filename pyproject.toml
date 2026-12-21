@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hochwasserportal"
-version = "1.0.11"
+version = "2.0.0"
 authors = [
     { name="stephan192", email="stephan192@outlook.com" },
 ]
 description = "Home Assistant integration for the Länderübergreifendes Hochwasser Portal (LHP)"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.14"
 keywords = ["lhp", "hochwasser", "hochwasserportal"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -19,9 +19,8 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "homeassistant>=2024.2.5",
-    "lhpapi>=1.0.14",
-    "voluptuous>=0.13.1",
+    "homeassistant>=2026.12.0",
+    "lhpapi>=2.0.0",
 ]
 
 [project.urls]

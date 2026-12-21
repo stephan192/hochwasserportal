@@ -29,5 +29,19 @@
         "name": "Abfluss"
       }
     }
+  },
+  "exceptions": {
+    "missing_pegel_identifier": {
+      "message": "Keine Pegel-ID für {entry} angegeben"
+    },
+    "invalid_pegel_identifier": {
+      "message": "Ungültige Pegel-ID {pegel_identifier} für {entry} angegeben"
+    },
+    "initialization_failed": {
+      "message": "Die Initialisierung von {gauge} ist fehlgeschlagen"
+    },
+    "update_failed": {
+      "message": "Die Aktualisierung von {gauge} ist fehlgeschlagen"
+    }
   }
 }

@@ -1,9 +1,8 @@
 """Platform for sensor integration."""
 
-from __future__ import annotations
-
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import override
 
 from lhpapi import HochwasserPortalAPI
 
@@ -13,10 +12,10 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import UnitOfLength
+from homeassistant.const import UnitOfLength, UnitOfVolumeFlowRate
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import DeviceInfo
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
@@ -31,7 +30,7 @@ from .const import (
     LOGGER,
     STAGE_SENSOR,
 )
-from .coordinator import HochwasserPortalCoordinator
+from .coordinator import HochwasserPortalConfigEntry, HochwasserPortalCoordinator
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -51,7 +50,7 @@ SENSOR_TYPES: tuple[HochwasserPortalSensorEntityDescription, ...] = (
         device_class=None,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda api: api.level,
-        available_fn=lambda api: api.level is not None,
+        available_fn=lambda api: api.data_valid and api.level is not None,
     ),
     HochwasserPortalSensorEntityDescription(
         key=STAGE_SENSOR,
@@ -61,26 +60,28 @@ SENSOR_TYPES: tuple[HochwasserPortalSensorEntityDescription, ...] = (
         device_class=None,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda api: api.stage,
-        available_fn=lambda api: api.stage is not None,
+        available_fn=lambda api: api.data_valid and api.stage is not None,
     ),
     HochwasserPortalSensorEntityDescription(
         key=FLOW_SENSOR,
         translation_key=FLOW_SENSOR,
         icon="mdi:waves-arrow-right",
-        native_unit_of_measurement="m³/s",
+        native_unit_of_measurement=UnitOfVolumeFlowRate.CUBIC_METERS_PER_SECOND,
         device_class=None,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda api: api.flow,
-        available_fn=lambda api: api.flow is not None,
+        available_fn=lambda api: api.data_valid and api.flow is not None,
     ),
 )
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
+    hass: HomeAssistant,
+    entry: HochwasserPortalConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up entities from config entry."""
-    coordinator: HochwasserPortalCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry.runtime_data
 
     async_add_entities(
         [
@@ -124,11 +125,13 @@ class HochwasserPortalSensor(
         LOGGER.debug("Setting up sensor: %s", self._attr_unique_id)
 
     @property
+    @override
     def native_value(self):
         """Return the state of the sensor."""
         return self.entity_description.value_fn(self.api)
 
     @property
+    @override
     def extra_state_attributes(self):
         """Return the state attributes of the sensor."""
         data = {}
@@ -143,6 +146,7 @@ class HochwasserPortalSensor(
         return None
 
     @property
+    @override
     def available(self) -> bool:
         """Could the device be accessed during the last update call."""
         return self.entity_description.available_fn(self.api)

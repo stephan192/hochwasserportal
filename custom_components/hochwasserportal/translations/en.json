@@ -29,5 +29,19 @@
         "name": "Flow"
       }
     }
+  },
+  "exceptions": {
+    "missing_pegel_identifier": {
+      "message": "No pegel identifier provided for {entry}"
+    },
+    "invalid_pegel_identifier": {
+      "message": "Invalid pegel identifier {pegel_identifier} provided for {entry}"
+    },
+    "initialization_failed": {
+      "message": "Initialization of {gauge} failed"
+    },
+    "update_failed": {
+      "message": "Update of {gauge} failed"
+    }
   }
 }
