@@ -35,7 +35,6 @@ class HochwasserPortalCoordinator(DataUpdateCoordinator[None]):
             update_interval=DEFAULT_SCAN_INTERVAL,
         )
 
-
     @override
     async def _async_setup(self) -> None:
         """Set up coordinator."""
