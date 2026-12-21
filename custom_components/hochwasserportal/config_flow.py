@@ -1,15 +1,12 @@
 """Config flow for the hochwasserportal integration."""
 
-from __future__ import annotations
+from typing import Any, override
 
-from typing import Any
+from lhpapi import HochwasserPortalAPI, get_all_stations
+import probatio
 
-from lhpapi import HochwasserPortalAPI, LHPError, get_all_stations
-import voluptuous as vol
-
-from homeassistant.config_entries import ConfigFlow
-from homeassistant.data_entry_flow import FlowResult
-import homeassistant.helpers.config_validation as cv
+from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.selector import (
     SelectOptionDict,
     SelectSelector,
@@ -26,9 +23,10 @@ class HochwasserPortalConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
     MINOR_VERSION = 2
 
+    @override
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    ) -> ConfigFlowResult:
         """Handle the initial step."""
         errors: dict = {}
 
@@ -36,24 +34,22 @@ class HochwasserPortalConfigFlow(ConfigFlow, domain=DOMAIN):
             pegel_identifier = user_input[CONF_PEGEL_IDENTIFIER]
 
             # Validate pegel identifier using the API
-            try:
-                api = await self.hass.async_add_executor_job(
-                    HochwasserPortalAPI, pegel_identifier
-                )
-                LOGGER.debug(
-                    "%s (%s): Successfully added!",
-                    api.ident,
-                    api.name,
-                )
-            except LHPError as err:
-                LOGGER.exception("Setup of %s failed: %s", pegel_identifier, err)
+            api = await self.hass.async_add_executor_job(
+                HochwasserPortalAPI, pegel_identifier
+            )
+            if api.ident is None:
+                LOGGER.debug("Setup of %s failed!", pegel_identifier)
                 errors["base"] = "invalid_identifier"
 
             if not errors:
                 # Set the unique ID for this config entry.
                 await self.async_set_unique_id(f"{DOMAIN}_{pegel_identifier.lower()}")
                 self._abort_if_unique_id_configured()
-
+                LOGGER.debug(
+                    "%s (%s): Successfully added!",
+                    api.ident,
+                    api.name,
+                )
                 return self.async_create_entry(title=f"{api.name}", data=user_input)
 
         stations_dict = await self.hass.async_add_executor_job(get_all_stations)
@@ -69,9 +65,9 @@ class HochwasserPortalConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="user",
             errors=errors,
-            data_schema=vol.Schema(
+            data_schema=probatio.Schema(
                 {
-                    vol.Required(CONF_PEGEL_IDENTIFIER): SelectSelector(
+                    probatio.Required(CONF_PEGEL_IDENTIFIER): SelectSelector(
                         SelectSelectorConfig(
                             options=stations,
                             mode=SelectSelectorMode.DROPDOWN,
@@ -79,7 +75,7 @@ class HochwasserPortalConfigFlow(ConfigFlow, domain=DOMAIN):
                             custom_value=True,
                         )
                     ),
-                    vol.Required(CONF_ADD_UNAVAILABLE, default=False): cv.boolean,
+                    probatio.Required(CONF_ADD_UNAVAILABLE, default=False): cv.boolean,
                 }
             ),
         )
