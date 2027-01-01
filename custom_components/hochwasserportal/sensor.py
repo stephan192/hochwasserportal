@@ -7,6 +7,7 @@ from typing import override
 from lhpapi import HochwasserPortalAPI
 
 from homeassistant.components.sensor import (
+    SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
     SensorStateClass,
@@ -37,7 +38,7 @@ from .coordinator import HochwasserPortalConfigEntry, HochwasserPortalCoordinato
 class HochwasserPortalSensorEntityDescription(SensorEntityDescription):
     """Describes HochwasserPortal sensor entity."""
 
-    value_fn: Callable[[HochwasserPortalAPI], int | float | None]
+    value_fn: Callable[[HochwasserPortalAPI], float | str | None]
 
 
 SENSOR_TYPES: tuple[HochwasserPortalSensorEntityDescription, ...] = (
@@ -46,7 +47,7 @@ SENSOR_TYPES: tuple[HochwasserPortalSensorEntityDescription, ...] = (
         translation_key=LEVEL_SENSOR,
         icon="mdi:waves",
         native_unit_of_measurement=UnitOfLength.CENTIMETERS,
-        device_class=None,
+        device_class=SensorDeviceClass.DISTANCE,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda api: api.level,
     ),
@@ -55,16 +56,17 @@ SENSOR_TYPES: tuple[HochwasserPortalSensorEntityDescription, ...] = (
         translation_key=STAGE_SENSOR,
         icon="mdi:waves-arrow-up",
         native_unit_of_measurement=None,
-        device_class=None,
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda api: api.stage,
+        device_class=SensorDeviceClass.ENUM,
+        state_class=None,
+        options=["0", "1", "2", "3", "4"],
+        value_fn=lambda api: str(api.stage) if api.stage is not None else None,
     ),
     HochwasserPortalSensorEntityDescription(
         key=FLOW_SENSOR,
         translation_key=FLOW_SENSOR,
         icon="mdi:waves-arrow-right",
         native_unit_of_measurement=UnitOfVolumeFlowRate.CUBIC_METERS_PER_SECOND,
-        device_class=None,
+        device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda api: api.flow,
     ),
