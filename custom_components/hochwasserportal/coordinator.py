@@ -1,5 +1,6 @@
 """Data coordinator for the hochwasserportal integration."""
 
+from functools import partial
 from typing import override
 
 from lhpapi import HochwasserPortalAPI
@@ -46,7 +47,11 @@ class HochwasserPortalCoordinator(DataUpdateCoordinator[None]):
                 translation_placeholders={"entry": self.config_entry.title},
             )
         self.api = await self.hass.async_add_executor_job(
-            HochwasserPortalAPI, pegel_identifier
+            partial(
+                HochwasserPortalAPI,
+                ident=pegel_identifier,
+                perform_initial_update=False,
+            )
         )
         if self.api.ident is None:
             raise ConfigEntryError(

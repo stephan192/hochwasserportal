@@ -1,5 +1,6 @@
 """Config flow for the hochwasserportal integration."""
 
+from functools import partial
 from typing import Any, override
 
 from lhpapi import HochwasserPortalAPI, get_all_stations
@@ -35,7 +36,11 @@ class HochwasserPortalConfigFlow(ConfigFlow, domain=DOMAIN):
 
             # Validate pegel identifier using the API
             api = await self.hass.async_add_executor_job(
-                HochwasserPortalAPI, pegel_identifier
+                partial(
+                    HochwasserPortalAPI,
+                    ident=pegel_identifier,
+                    perform_initial_update=False,
+                )
             )
             if api.ident is None:
                 LOGGER.debug("Setup of %s failed!", pegel_identifier)
