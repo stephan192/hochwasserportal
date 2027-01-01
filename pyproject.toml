@@ -20,7 +20,7 @@ classifiers = [
 ]
 dependencies = [
     "homeassistant>=2026.12.0",
-    "lhpapi>=2.0.0",
+    "lhpapi>=2.1.0",
 ]
 
 [project.urls]
