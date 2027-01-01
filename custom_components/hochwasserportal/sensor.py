@@ -38,7 +38,6 @@ class HochwasserPortalSensorEntityDescription(SensorEntityDescription):
     """Describes HochwasserPortal sensor entity."""
 
     value_fn: Callable[[HochwasserPortalAPI], int | float | None]
-    available_fn: Callable[[HochwasserPortalAPI], bool]
 
 
 SENSOR_TYPES: tuple[HochwasserPortalSensorEntityDescription, ...] = (
@@ -50,7 +49,6 @@ SENSOR_TYPES: tuple[HochwasserPortalSensorEntityDescription, ...] = (
         device_class=None,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda api: api.level,
-        available_fn=lambda api: api.data_valid and api.level is not None,
     ),
     HochwasserPortalSensorEntityDescription(
         key=STAGE_SENSOR,
@@ -60,7 +58,6 @@ SENSOR_TYPES: tuple[HochwasserPortalSensorEntityDescription, ...] = (
         device_class=None,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda api: api.stage,
-        available_fn=lambda api: api.data_valid and api.stage is not None,
     ),
     HochwasserPortalSensorEntityDescription(
         key=FLOW_SENSOR,
@@ -70,7 +67,6 @@ SENSOR_TYPES: tuple[HochwasserPortalSensorEntityDescription, ...] = (
         device_class=None,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda api: api.flow,
-        available_fn=lambda api: api.data_valid and api.flow is not None,
     ),
 )
 
@@ -87,7 +83,7 @@ async def async_setup_entry(
         [
             HochwasserPortalSensor(coordinator, entry, description)
             for description in SENSOR_TYPES
-            if description.available_fn(coordinator.api)
+            if description.value_fn(coordinator.api) is not None
             or entry.data.get(CONF_ADD_UNAVAILABLE, False)
         ]
     )
@@ -144,9 +140,3 @@ class HochwasserPortalSensor(
         if bool(data):
             return data
         return None
-
-    @property
-    @override
-    def available(self) -> bool:
-        """Could the device be accessed during the last update call."""
-        return self.entity_description.available_fn(self.api)
