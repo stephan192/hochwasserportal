@@ -23,7 +23,14 @@
         "name": "Level"
       },
       "stage": {
-        "name": "Stage"
+        "name": "Stage",
+        "state": {
+          "0": "No flood",
+          "1": "Minor flood",
+          "2": "Moderate flood",
+          "3": "Severe flood",
+          "4": "Very severe flood"
+        }
       },
       "flow": {
         "name": "Flow"

@@ -23,7 +23,14 @@
         "name": "Pegelstand"
       },
       "stage": {
-        "name": "Warnstufe"
+        "name": "Warnstufe",
+        "state": {
+          "0": "Kein Hochwasser",
+          "1": "Kleines Hochwasser",
+          "2": "Mittleres Hochwasser",
+          "3": "Großes Hochwasser",
+          "4": "Sehr großes Hochwasser"
+        }
       },
       "flow": {
         "name": "Abfluss"
