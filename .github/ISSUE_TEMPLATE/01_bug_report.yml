@@ -52,7 +52,18 @@ body:
     id: logs
     attributes:
       label: Relevant log output
-      description: Please copy and paste any relevant log output. This will be automatically formatted into code, so no need for backticks.
+      description: |
+        Enable debug logging by adding the following to configuration.yaml, restart Home Assistant, reproduce the issue, and paste the relevant log output:
+
+        ```yaml
+        logger:
+          default: info
+          logs:
+            custom_components.hochwasserportal: debug
+            lhpapi: debug
+        ```
+
+        Your log output will be automatically formatted as code, so no need for backticks.
       render: shell
     validations:
-      required: false
+      required: true
